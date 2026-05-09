@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi người bạn đặc biệt của tui✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-bg: #ffafbd;
+            --envelope-color: #ffffff;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            height: 100%; width: 100%;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%);
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* --- BAO THƯ --- */
+        .envelope-wrapper {
+            position: fixed;
+            inset: 0;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 100;
+            background: inherit;
+            transition: 1s ease-in-out;
+        }
+
+        .envelope {
+            position: relative;
+            width: 280px; height: 180px;
+            background: var(--envelope-color);
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute; top: 0; z-index: 2;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid #f3f3f3;
+            transform-origin: top;
+            transition: 0.5s;
+        }
+
+        .envelope.open::before { transform: rotateX(180deg); }
+
+        .heart-btn {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3; font-size: 40px; color: #ff4d4d;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .fade-out { opacity: 0; visibility: hidden; }
+
+        /* --- NỘI DUNG --- */
+        .main-content {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            max-width: 450px;
+            width: 85%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            z-index: 10;
+            animation: zoomIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .profile-pic {
+            width: 130px; height: 130px;
+            border-radius: 50%;
+            border: 5px solid white;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; color: #d81b60; font-size: 2.2rem; margin: 10px 0; }
+        p { color: #555; line-height: 1.6; font-size: 1.05rem; }
+
+        .smile-wish {
+            margin-top: 20px;
+            font-weight: 600;
+            color: #e91e63;
+            font-style: italic;
+        }
+
+        /* --- HIỆU ỨNG HOA --- */
+        .flower {
+            position: absolute;
+            user-select: none; pointer-events: none;
+            z-index: 5;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .envelope { width: 400px; height: 250px; }
+            .envelope::before { border-left: 200px solid transparent; border-right: 200px solid transparent; border-top: 140px solid #f3f3f3; }
+            .profile-pic { width: 160px; height: 160px; }
+            h1 { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Bao thư -->
+    <div class="envelope-wrapper" id="wrapper">
+        <div class="envelope" onclick="openLetter()">
+            <div class="heart-btn">❤️</div>
+        </div>
+        <p style="margin-top: 30px; color: white; font-weight: 600;">Cậu có một bức thư mới nè...</p>
+    </div>
+
+    <!-- Nhạc nền (Thay link MP3 của bạn vào đây) -->
+    <audio id="bgMusic" loop>
+        <source src="videoplayback.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Nội dung chính -->
+    <div class="main-content" id="main">
+        <!-- [CHÈN HÌNH]: Thay link ảnh crush vào đây -->
+        <img src = "something_pic.jpg" class="profile-pic">
+        
+        <h1>Happy Birthday! 🎂</h1>
+        
+        <p>Chúc mừng sinh nhật Khanh nha! Hy vọng tuổi mới của Khanh luôn tràn đầy năng lượng và hạnh phúc.</p>
+        
+        <p class="smile-wish">"Mong Khanh luôn giữ mãi nụ cười rạng rỡ này trên môi nhé!" ✨</p>
+        
+        <button onclick="rainHearts()" style="background: #ff6b6b; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; margin-top: 20px; font-family: inherit;">Nhấn để nhận thêm niềm vui!</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        function openLetter() {
+            const env = document.querySelector('.envelope');
+            const wrapper = document.getElementById('wrapper');
+            const main = document.getElementById('main');
+            const music = document.getElementById('bgMusic');
+
+            env.classList.add('open');
+            
+            setTimeout(() => {
+                wrapper.classList.add('fade-out');
+                main.style.display = 'block';
+                music.play().catch(() => console.log("Cần tương tác để phát nhạc"));
+                startFlowers(); 
+                rainHearts();
+            }, 800);
+        }
+
+        function startFlowers() {
+            const flowers = ['🌸', '🌺', '🌹', '🌼', '🌷'];
+            setInterval(() => {
+                const flower = document.createElement('div');
+                flower.className = 'flower';
+                flower.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+                flower.style.left = Math.random() * 100 + 'vw';
+                flower.style.fontSize = Math.random() * 20 + 15 + 'px';
+                flower.style.top = '-5vh';
+                flower.style.animationDuration = Math.random() * 3 + 3 + 's';
+                document.body.appendChild(flower);
+                setTimeout(() => flower.remove(), 6000);
+            }, 400);
+        }
+
+        function rainHearts() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ffafbd', '#ff6b6b', '#ffffff']
+            });
+        }
+    </script>
+</body>
+</html>
